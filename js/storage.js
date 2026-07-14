@@ -9,12 +9,38 @@ const DEFAULTS = {
   settings: { sound: true, keyboard: true, layout: 'mac', layoutChosen: false },
 };
 
+// Force un nombre fini ; toute autre valeur (chaîne injectée, objet, NaN…)
+// retombe sur la valeur par défaut plutôt que d'être propagée telle quelle.
+const num = (v, fallback = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
+
+// Le contenu du localStorage n'est jamais fiable (extension, bug tiers,
+// modification manuelle) : on ne garde que des types attendus avant de
+// laisser ces valeurs atteindre le rendu.
+function sanitize(saved) {
+  const best = {};
+  for (const [level, rec] of Object.entries(saved.best ?? {})) {
+    if (rec && typeof rec === 'object') best[level] = { score: num(rec.score), wpm: num(rec.wpm) };
+  }
+  const history = Array.isArray(saved.history)
+    ? saved.history
+        .filter((h) => h && typeof h === 'object')
+        .map((h) => ({
+          date: num(h.date, Date.now()),
+          level: num(h.level, 1),
+          score: num(h.score),
+          wpm: num(h.wpm),
+          acc: num(h.acc),
+        }))
+    : [];
+  return { unlocked: Math.min(4, Math.max(1, Math.trunc(num(saved.unlocked, 1)))), best, history };
+}
+
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
     return {
       ...DEFAULTS,
-      ...saved,
+      ...sanitize(saved),
       settings: { ...DEFAULTS.settings, ...(saved.settings ?? {}) },
     };
   } catch {

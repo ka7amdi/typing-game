@@ -40,11 +40,12 @@ function buildMenu() {
       <span class="lc-ar">${level.ar}</span>
       <span class="lc-fr">${level.fr}</span>
       <span class="lc-letters">${level.letters}</span>
-      <span class="lc-best">${
-        unlocked
-          ? (best ? `Record : ${best.score} pts · ${best.wpm} MPM` : 'Jamais joué')
-          : `Verrouillé — 350 pts au niveau ${level.id - 1}`
-      }</span>`;
+      <span class="lc-best"></span>`;
+    // textContent (jamais innerHTML) pour les valeurs qui remontent du localStorage :
+    // elles ne doivent jamais être interprétées comme du HTML.
+    card.querySelector('.lc-best').textContent = unlocked
+      ? (best ? `Record : ${best.score} pts · ${best.wpm} MPM` : 'Jamais joué')
+      : `Verrouillé — 350 pts au niveau ${level.id - 1}`;
     card.addEventListener('click', () => { sound.click(); startGame(i); });
     grid.appendChild(card);
   });
@@ -165,11 +166,16 @@ function renderChart() {
   const chart = $('ov-chart');
   const hist = storage.state.history.slice(-15);
   const max = Math.max(10, ...hist.map((h) => h.wpm));
-  chart.innerHTML = hist
-    .map((h, i) => `<div class="bar${i === hist.length - 1 ? ' last' : ''}"
-      style="height:${Math.max(6, (h.wpm / max) * 100)}%"
-      title="${h.wpm} MPM · ${h.score} pts"></div>`)
-    .join('');
+  chart.innerHTML = '';
+  // Affectations de propriétés DOM (jamais innerHTML) : des données issues du
+  // localStorage ne sont jamais réanalysées comme du HTML/attributs.
+  hist.forEach((h, i) => {
+    const bar = document.createElement('div');
+    bar.className = 'bar' + (i === hist.length - 1 ? ' last' : '');
+    bar.style.height = `${Math.max(6, (h.wpm / max) * 100)}%`;
+    bar.title = `${h.wpm} MPM · ${h.score} pts`;
+    chart.appendChild(bar);
+  });
 }
 
 // ---------- Pause ----------

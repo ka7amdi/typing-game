@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0e28">
+  <title>طوفان الكلمات — Dactylo arabe</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%A0%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- ================= MENU ================= -->
+    <section id="screen-menu" class="screen">
+      <div class="menu-inner">
+        <p class="eyebrow">Observatoire de dactylographie</p>
+        <h1 class="title-ar">طوفان الكلمات</h1>
+        <p class="title-fr">
+          Des météores porteurs de mots arabes s'abattent sur l'observatoire.
+          Tapez-les pour les pulvériser — sur votre clavier QWERTY, sans rien configurer.
+        </p>
+
+        <div class="level-grid" id="level-grid"></div>
+
+        <div class="menu-foot">
+          <button id="btn-sound" class="chip" aria-pressed="true">Son : activé</button>
+          <button id="btn-kb" class="chip" aria-pressed="true">Clavier visuel : affiché</button>
+          <button id="btn-layout" class="chip">Disposition : Arabe macOS</button>
+        </div>
+        <p class="hint-line">
+          Le jeu convertit vos touches QWERTY en lettres arabes — changez de disposition ci-dessus si besoin.
+          Atteignez 350 points pour débloquer le niveau suivant.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= JEU ================= -->
+    <section id="screen-game" class="screen hidden">
+      <header id="hud">
+        <div class="hud-left">
+          <span id="hud-score" class="hud-score">0</span>
+          <span id="hud-combo" class="hud-combo">×1</span>
+        </div>
+        <div class="hud-center">
+          <span id="hud-wave" class="hud-wave">Vague 1</span>
+        </div>
+        <div class="hud-right">
+          <span class="hud-wpm"><b id="hud-wpm">0</b> MPM</span>
+          <span id="hud-lives" class="hud-lives"></span>
+        </div>
+      </header>
+
+      <div id="stage">
+        <canvas id="game-canvas"></canvas>
+        <div id="word-layer"></div>
+        <div id="pause-overlay" class="overlay hidden">
+          <p class="overlay-title">Pause</p>
+          <p class="overlay-sub">Appuyez sur Échap pour reprendre</p>
+        </div>
+      </div>
+
+      <div id="next-hint">
+        <span class="nh-label">Prochaine lettre</span>
+        <span id="nh-char" class="nh-char">—</span>
+        <span class="nh-arrow">→ touche</span>
+        <span id="nh-key" class="nh-key">…</span>
+      </div>
+
+      <div id="kb" aria-hidden="true"></div>
+    </section>
+
+    <!-- ================= FIN DE PARTIE ================= -->
+    <section id="screen-over" class="screen hidden">
+      <div class="over-inner">
+        <p class="eyebrow">Fin de la veille</p>
+        <h2 id="over-score" class="over-score">0</h2>
+        <p id="over-record" class="over-record hidden">Nouveau record personnel</p>
+        <p id="over-unlock" class="over-unlock hidden"></p>
+
+        <p class="weak-title log-title">Rapport de veille</p>
+        <div class="over-log">
+          <div class="log-row"><span class="log-label">Mots par minute</span><b id="ov-wpm" class="log-value">0</b></div>
+          <div class="log-row"><span class="log-label">Précision</span><b id="ov-acc" class="log-value">0%</b></div>
+          <div class="log-row"><span class="log-label">Mots détruits</span><b id="ov-words" class="log-value">0</b></div>
+          <div class="log-row"><span class="log-label">Vague atteinte</span><b id="ov-wave" class="log-value">1</b></div>
+        </div>
+
+        <div id="ov-weak" class="over-weak hidden">
+          <p class="weak-title">Touches à travailler</p>
+          <div id="ov-weak-list" class="weak-list"></div>
+        </div>
+
+        <div class="over-history">
+          <p class="weak-title">Progression MPM</p>
+          <div id="ov-chart" class="chart"></div>
+        </div>
+
+        <div class="over-actions">
+          <button id="btn-replay" class="btn primary">Rejouer</button>
+          <button id="btn-menu" class="btn">Niveaux</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
